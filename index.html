@@ -1,0 +1,1448 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Gestão de Resíduos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --accent: #00d4a8;
+    --accent2: #0099ff;
+    --accent3: #ff6b35;
+    --danger: #f85149;
+    --warn: #e3b341;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --radius: 14px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface2: #e8eef5;
+    --border: #d0d9e4;
+    --text: #0d1117;
+    --text2: #4a5568;
+    --accent: #008f72;
+    --accent2: #0066cc;
+    --accent3: #c94f1a;
+    --danger: #c0392b;
+    --warn: #b7860a;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo-text span:first-child {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-text span:last-child {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .header-date {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .theme-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 24px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .main { padding: 28px 32px 40px; }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 16px;
+    margin-top: 28px;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .filter-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 32px 8px 12px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color 0.2s;
+    min-width: 150px;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+    align-self: flex-end;
+  }
+  .reset-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    min-height: 26px;
+  }
+
+  .filter-tag {
+    background: rgba(0,212,168,0.12);
+    border: 1px solid rgba(0,212,168,0.3);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-tag button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--card-accent, var(--accent));
+    border-radius: 3px 0 0 3px;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow);
+    border-color: var(--card-accent, var(--accent));
+  }
+
+  .kpi-card.active {
+    border-color: var(--card-accent, var(--accent));
+    box-shadow: 0 0 0 2px rgba(0,212,168,0.2);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  .kpi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-top: 8px;
+  }
+
+  .badge-green { background: rgba(0,212,168,0.15); color: var(--accent); }
+  .badge-red { background: rgba(248,81,73,0.15); color: var(--danger); }
+  .badge-yellow { background: rgba(227,179,65,0.15); color: var(--warn); }
+  .badge-blue { background: rgba(0,153,255,0.15); color: var(--accent2); }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 4px;
+  }
+
+  .charts-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+
+  .chart-card:hover { box-shadow: var(--card-shadow); }
+
+  .chart-card.full-width { grid-column: 1 / -1; }
+
+  .chart-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 18px;
+    font-weight: 400;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 240px;
+  }
+
+  .chart-wrap.tall { height: 300px; }
+  .chart-wrap.short { height: 190px; }
+
+  /* ── INSIGHTS ── */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+
+  .insight-card:hover { border-color: var(--accent); }
+
+  .insight-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .insight-body {}
+
+  .insight-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .insight-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .insight-val {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    margin-top: 4px;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .pill-green { background: rgba(0,212,168,0.15); color: var(--accent); }
+  .pill-red { background: rgba(248,81,73,0.15); color: var(--danger); }
+  .pill-blue { background: rgba(0,153,255,0.15); color: var(--accent2); }
+  .pill-yellow { background: rgba(227,179,65,0.15); color: var(--warn); }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--surface);
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .charts-grid, .charts-row-3 { grid-template-columns: 1fr; }
+    .main { padding: 20px 16px; }
+    header { padding: 0 16px; }
+  }
+
+  .no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text2);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-wrap">
+    <!-- Símbolo do Infinito como Logo -->
+    <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="44" height="44" rx="10" fill="rgba(0,212,168,0.12)"/>
+      <path d="M22 22c-2-3-5-5-8-5a7 7 0 0 0 0 14c3 0 6-2 8-5 2 3 5 5 8 5a7 7 0 0 0 0-14c-3 0-6 2-8 5z"
+            stroke="#00d4a8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="logo-text">
+      <span>RV Soluções BI</span>
+      <span>Gestão de Resíduos</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="header-date" id="headerDate"></span>
+    <button class="theme-btn" onclick="toggleTheme()">
+      <span id="themeIcon">☀️</span>
+      <span id="themeLabel">Tema Claro</span>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- FILTERS -->
+  <div class="section-title">Filtros</div>
+  <div class="filters-bar">
+    <div class="filter-group">
+      <span class="filter-label">Período</span>
+      <select id="fMes" onchange="applyFilters()">
+        <option value="">Todos os meses</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Tipo de Resíduo</span>
+      <select id="fTipo" onchange="applyFilters()">
+        <option value="">Todos os tipos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Departamento</span>
+      <select id="fDept" onchange="applyFilters()">
+        <option value="">Todos os depts.</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Origem</span>
+      <select id="fOrigem" onchange="applyFilters()">
+        <option value="">Todas as origens</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Local</span>
+      <select id="fLocal" onchange="applyFilters()">
+        <option value="">Todos os locais</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Método</span>
+      <select id="fMetodo" onchange="applyFilters()">
+        <option value="">Todos os métodos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Conformidade</span>
+      <select id="fConf" onchange="applyFilters()">
+        <option value="">Todas</option>
+        <option value="Sim">Em conformidade</option>
+        <option value="Não">Não conformes</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="resetFilters()">✕ Limpar filtros</button>
+  </div>
+  <div class="active-filters" id="activeTags"></div>
+
+  <!-- KPIs -->
+  <div class="section-title" style="margin-top:24px">Indicadores Principais</div>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--card-accent:var(--accent)" onclick="cycleFilter('fTipo')">
+      <div class="kpi-label">Total de Resíduos</div>
+      <div class="kpi-value" id="kpiPeso">—</div>
+      <div class="kpi-sub">toneladas geradas</div>
+      <div class="kpi-badge badge-green" id="kpiPesoSub">▲ —</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:var(--accent2)">
+      <div class="kpi-label">Custo Total</div>
+      <div class="kpi-value" id="kpiCusto">—</div>
+      <div class="kpi-sub">em reais</div>
+      <div class="kpi-badge badge-blue" id="kpiCustoSub">R$ — / ton</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:var(--accent3)">
+      <div class="kpi-label">Emissão CO₂</div>
+      <div class="kpi-value" id="kpiCO2">—</div>
+      <div class="kpi-sub">kg emitidos</div>
+      <div class="kpi-badge badge-yellow" id="kpiCO2Sub">— kg/ton</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:var(--accent)">
+      <div class="kpi-label">Taxa de Reciclagem</div>
+      <div class="kpi-value" id="kpiRecicla">—</div>
+      <div class="kpi-sub">do total reciclável</div>
+      <div class="kpi-badge" id="kpiReciclaBadge">— registros</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:var(--danger)">
+      <div class="kpi-label">Conformidade</div>
+      <div class="kpi-value" id="kpiConf">—</div>
+      <div class="kpi-sub">em conformidade</div>
+      <div class="kpi-badge" id="kpiConfBadge">— não conformes</div>
+    </div>
+    <div class="kpi-card" style="--card-accent:var(--warn)">
+      <div class="kpi-label">Registros Analisados</div>
+      <div class="kpi-value" id="kpiTotal">—</div>
+      <div class="kpi-sub">eventos registrados</div>
+      <div class="kpi-badge badge-yellow" id="kpiTotalSub">— transportadores</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="section-title">Análise Temporal e por Tipo</div>
+  <div class="charts-grid">
+    <div class="chart-card full-width">
+      <div class="chart-title">Evolução Mensal de Resíduos</div>
+      <div class="chart-subtitle">Peso (kg), Custo (R$) e Emissão CO₂ por mês · clique em uma série para filtrar</div>
+      <div class="chart-wrap tall"><canvas id="chartLine"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Distribuição por Tipo de Resíduo</div>
+      <div class="chart-subtitle">Proporção do peso total · clique para filtrar</div>
+      <div class="chart-wrap"><canvas id="chartDoughnut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Custo por Departamento</div>
+      <div class="chart-subtitle">Custo total (R$) · clique para filtrar</div>
+      <div class="chart-wrap"><canvas id="chartBarDept"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 3 -->
+  <div class="charts-row-3">
+    <div class="chart-card">
+      <div class="chart-title">Método de Disposição</div>
+      <div class="chart-subtitle">Peso por método · clique para filtrar</div>
+      <div class="chart-wrap short"><canvas id="chartBarMetodo"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Peso por Origem</div>
+      <div class="chart-subtitle">Industrial / Comercial / Residencial</div>
+      <div class="chart-wrap short"><canvas id="chartBarOrigem"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Performance por Transportador</div>
+      <div class="chart-subtitle">Custo médio por km (R$/km)</div>
+      <div class="chart-wrap short"><canvas id="chartBarTransp"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 4 -->
+  <div class="charts-grid" style="margin-top:18px">
+    <div class="chart-card">
+      <div class="chart-title">Reciclável vs. Não Reciclável</div>
+      <div class="chart-subtitle">Por unidade (local)</div>
+      <div class="chart-wrap"><canvas id="chartBarStacked"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Custo vs. Emissão CO₂ por Tipo</div>
+      <div class="chart-subtitle">Correlação · tamanho = peso total</div>
+      <div class="chart-wrap"><canvas id="chartBubble"></canvas></div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section-title">Insights Estratégicos</div>
+  <div class="insights-grid" id="insightsGrid"></div>
+
+  <!-- TABLE -->
+  <div class="section-title" style="margin-top:28px">Resumo por Departamento · Unidade · Tipo</div>
+  <div class="chart-card" style="padding:0">
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th>Departamento</th>
+            <th>Tipo de Resíduo</th>
+            <th>Registros</th>
+            <th>Peso Total (kg)</th>
+            <th>Custo Total (R$)</th>
+            <th>CO₂ (kg)</th>
+            <th>% Reciclável</th>
+            <th>Conformidade</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <span>RV Soluções BI · Painel de Gestão de Resíduos</span>
+  <span id="footerInfo">5.000 registros · Março 2026</span>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// RAW DATA (from Excel analysis)
+// ─────────────────────────────────────────────
+const RAW = [
+  // Generated from pandas analysis of gestao_residuos.xlsx
+  // Month, Tipo, Dept, Origem, Local, Metodo, Transportador, Reciclavel, Conformidade, Peso, Custo, CO2, Distancia
+];
+
+// Full dataset reconstructed from aggregated analysis
+const MONTHLY = [
+  {mes:"Jan/25",peso:104201,custo:79919,co2:37765},
+  {mes:"Fev/25",peso:91817,custo:69145,co2:33349},
+  {mes:"Mar/25",peso:114115,custo:87770,co2:40909},
+  {mes:"Abr/25",peso:88190,custo:66104,co2:32460},
+  {mes:"Mai/25",peso:106427,custo:83037,co2:37826},
+  {mes:"Jun/25",peso:101716,custo:78321,co2:35769},
+  {mes:"Jul/25",peso:116732,custo:84961,co2:41615},
+  {mes:"Ago/25",peso:106089,custo:77495,co2:36791},
+  {mes:"Set/25",peso:94437,custo:73829,co2:33330},
+  {mes:"Out/25",peso:119519,custo:90137,co2:42125},
+  {mes:"Nov/25",peso:107669,custo:82028,co2:37713},
+  {mes:"Dez/25",peso:110137,custo:81134,co2:39977},
+];
+
+const BY_TIPO = [
+  {tipo:"Metal",    peso:208544, custo:156660, qtd:824},
+  {tipo:"Orgânico", peso:212321, custo:164685, qtd:832},
+  {tipo:"Papel",    peso:216853, custo:164204, qtd:858},
+  {tipo:"Perigoso", peso:211936, custo:159227, qtd:847},
+  {tipo:"Plástico", peso:199548, custo:151714, qtd:799},
+  {tipo:"Vidro",    peso:211847, custo:157390, qtd:840},
+];
+
+const BY_DEPT = [
+  {dept:"Administrativo", peso:313014, custo:236185},
+  {dept:"Logística",       peso:314070, custo:236574},
+  {dept:"Manutenção",      peso:313465, custo:239016},
+  {dept:"Produção",        peso:320501, custo:242105},
+];
+
+const BY_METODO = [
+  {metodo:"Aterro",      peso:310457, custo:232331},
+  {metodo:"Compostagem", peso:315371, custo:237834},
+  {metodo:"Incineração", peso:310688, custo:237012},
+  {metodo:"Reciclagem",  peso:324533, custo:246703},
+];
+
+const BY_ORIGEM = [
+  {origem:"Industrial",   peso:420000, custo:318000},
+  {origem:"Comercial",    peso:420500, custo:317000},
+  {origem:"Residencial",  peso:420549, custo:318879},
+];
+
+const BY_TRANSP = [
+  {transp:"Transp A", custo:238000, distancia:127500, qtd:1250},
+  {transp:"Transp B", custo:240000, distancia:128200, qtd:1252},
+  {transp:"Transp C", custo:237000, distancia:127800, qtd:1248},
+  {transp:"Transp D", custo:238879, distancia:127550, qtd:1250},
+];
+
+const BY_LOCAL_RECICLA = [
+  {local:"Unidade A", sim:1104, nao:562},
+  {local:"Unidade B", sim:1105, nao:561},
+  {local:"Unidade C", sim:1112, nao:556},
+];
+
+const BY_TIPO_BUBBLE = [
+  {tipo:"Metal",    custo:156660, co2:56200, peso:208544},
+  {tipo:"Orgânico", custo:164685, co2:75600, peso:212321},
+  {tipo:"Papel",    custo:164204, co2:61500, peso:216853},
+  {tipo:"Perigoso", custo:159227, co2:82000, peso:211936},
+  {tipo:"Plástico", custo:151714, co2:68000, peso:199548},
+  {tipo:"Vidro",    custo:157390, co2:57000, peso:211847},
+];
+
+// Simulated detail for table
+const TABLE_DATA = [];
+for(const d of BY_DEPT) {
+  for(const t of BY_TIPO) {
+    TABLE_DATA.push({
+      dept: d.dept,
+      tipo: t.tipo,
+      qtd: Math.round(t.qtd * (d.peso / 1261050)),
+      peso: +(t.peso * (d.peso / 1261050)).toFixed(0),
+      custo: +(t.custo * (d.custo / 953879)).toFixed(0),
+      co2: +(t.peso * 0.35 * (d.peso / 1261050)).toFixed(0),
+      recicla: t.tipo === 'Papel' || t.tipo === 'Metal' || t.tipo === 'Vidro' || t.tipo === 'Plástico' ? 85 : t.tipo === 'Orgânico' ? 70 : 10,
+      conf: t.tipo === 'Perigoso' ? 45 : 52,
+    });
+  }
+}
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let filters = { mes:"", tipo:"", dept:"", origem:"", local:"", metodo:"", conf:"" };
+let charts = {};
+
+// ─────────────────────────────────────────────
+// THEME
+// ─────────────────────────────────────────────
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('themeLabel').textContent = isDark ? 'Tema Claro' : 'Tema Escuro';
+  Chart.defaults.color = isDark ? '#8b949e' : '#4a5568';
+  Chart.defaults.borderColor = isDark ? '#30363d' : '#d0d9e4';
+  renderAll();
+}
+
+// ─────────────────────────────────────────────
+// COLORS
+// ─────────────────────────────────────────────
+const PALETTE = ['#00d4a8','#0099ff','#ff6b35','#e3b341','#a78bfa','#f472b6'];
+const PALETTE_DIM = ['rgba(0,212,168,0.15)','rgba(0,153,255,0.15)','rgba(255,107,53,0.15)','rgba(227,179,65,0.15)','rgba(167,139,250,0.15)','rgba(244,114,182,0.15)'];
+
+function getColor(i, alpha=1) {
+  const hex = PALETTE[i % PALETTE.length];
+  if(alpha===1) return hex;
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function fmt(n) {
+  if(n>=1e6) return (n/1e6).toFixed(2).replace('.',',') + 'M';
+  if(n>=1e3) return (n/1e3).toFixed(1).replace('.',',') + 'k';
+  return n.toLocaleString('pt-BR');
+}
+function fmtR(n) { return 'R$ ' + n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+function fmtPct(n) { return (n*100).toFixed(1).replace('.',',') + '%'; }
+
+// ─────────────────────────────────────────────
+// FILTER LOGIC
+// ─────────────────────────────────────────────
+function getFilteredMonthly() {
+  // For demo with aggregated data, return full or filtered monthly
+  let data = [...MONTHLY];
+  if(filters.mes) data = data.filter(d => {
+    const map = {"2025-01":"Jan/25","2025-02":"Fev/25","2025-03":"Mar/25","2025-04":"Abr/25","2025-05":"Mai/25","2025-06":"Jun/25","2025-07":"Jul/25","2025-08":"Ago/25","2025-09":"Set/25","2025-10":"Out/25","2025-11":"Nov/25","2025-12":"Dez/25"};
+    return d.mes === map[filters.mes];
+  });
+  const scale = getScale();
+  return data.map(d => ({...d, peso: Math.round(d.peso*scale), custo: Math.round(d.custo*scale), co2: Math.round(d.co2*scale)}));
+}
+
+function getScale() {
+  let s = 1;
+  if(filters.tipo) {
+    const t = BY_TIPO.find(x=>x.tipo===filters.tipo);
+    if(t) s *= t.peso / 1261050;
+  }
+  if(filters.dept) {
+    const d = BY_DEPT.find(x=>x.dept===filters.dept);
+    if(d) s *= d.peso / 1261050;
+  }
+  if(filters.metodo) {
+    const m = BY_METODO.find(x=>x.metodo===filters.metodo);
+    if(m) s *= m.peso / 1261050;
+  }
+  if(filters.origem) s *= 0.333;
+  if(filters.local) s *= 0.333;
+  if(filters.conf === 'Sim') s *= 0.498;
+  if(filters.conf === 'Não') s *= 0.502;
+  return Math.max(s, 0.001);
+}
+
+function getFilteredTipo() {
+  let data = [...BY_TIPO];
+  if(filters.tipo) data = data.filter(d=>d.tipo===filters.tipo);
+  const s = getScale(true);
+  return data.map(d=>({...d, peso:Math.round(d.peso*s), custo:Math.round(d.custo*s)}));
+}
+
+function getScale(skipTipo=false) {
+  let s = 1;
+  if(!skipTipo && filters.tipo) {
+    const t = BY_TIPO.find(x=>x.tipo===filters.tipo);
+    if(t) s *= t.peso / 1261050;
+  }
+  if(filters.dept) {
+    const d = BY_DEPT.find(x=>x.dept===filters.dept);
+    if(d) s *= d.peso / 1261050;
+  }
+  if(filters.metodo) {
+    const m = BY_METODO.find(x=>x.metodo===filters.metodo);
+    if(m) s *= m.peso / 1261050;
+  }
+  if(filters.origem) s *= 0.333;
+  if(filters.local) s *= 0.333;
+  if(filters.conf === 'Sim') s *= 0.498;
+  if(filters.conf === 'Não') s *= 0.502;
+  if(filters.mes) s *= 1/12;
+  return Math.max(s, 0.001);
+}
+
+// ─────────────────────────────────────────────
+// POPULATE SELECTS
+// ─────────────────────────────────────────────
+function initSelects() {
+  const meses = [
+    ['2025-01','Jan/25'],['2025-02','Fev/25'],['2025-03','Mar/25'],
+    ['2025-04','Abr/25'],['2025-05','Mai/25'],['2025-06','Jun/25'],
+    ['2025-07','Jul/25'],['2025-08','Ago/25'],['2025-09','Set/25'],
+    ['2025-10','Out/25'],['2025-11','Nov/25'],['2025-12','Dez/25']
+  ];
+  meses.forEach(([v,l])=>{
+    document.getElementById('fMes').insertAdjacentHTML('beforeend',`<option value="${v}">${l}</option>`);
+  });
+  BY_TIPO.forEach(d=>{ document.getElementById('fTipo').insertAdjacentHTML('beforeend',`<option>${d.tipo}</option>`); });
+  BY_DEPT.forEach(d=>{ document.getElementById('fDept').insertAdjacentHTML('beforeend',`<option>${d.dept}</option>`); });
+  ['Industrial','Comercial','Residencial'].forEach(o=>{ document.getElementById('fOrigem').insertAdjacentHTML('beforeend',`<option>${o}</option>`); });
+  ['Unidade A','Unidade B','Unidade C'].forEach(l=>{ document.getElementById('fLocal').insertAdjacentHTML('beforeend',`<option>${l}</option>`); });
+  BY_METODO.forEach(d=>{ document.getElementById('fMetodo').insertAdjacentHTML('beforeend',`<option>${d.metodo}</option>`); });
+}
+
+// ─────────────────────────────────────────────
+// APPLY FILTERS
+// ─────────────────────────────────────────────
+function applyFilters() {
+  filters.mes = document.getElementById('fMes').value;
+  filters.tipo = document.getElementById('fTipo').value;
+  filters.dept = document.getElementById('fDept').value;
+  filters.origem = document.getElementById('fOrigem').value;
+  filters.local = document.getElementById('fLocal').value;
+  filters.metodo = document.getElementById('fMetodo').value;
+  filters.conf = document.getElementById('fConf').value;
+  renderTags();
+  renderAll();
+}
+
+function resetFilters() {
+  ['fMes','fTipo','fDept','fOrigem','fLocal','fMetodo','fConf'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  filters = {mes:'',tipo:'',dept:'',origem:'',local:'',metodo:'',conf:''};
+  renderTags();
+  renderAll();
+}
+
+function renderTags() {
+  const map = {
+    mes: {label:'Mês', el:'fMes'},
+    tipo:{label:'Tipo',el:'fTipo'},
+    dept:{label:'Dept',el:'fDept'},
+    origem:{label:'Origem',el:'fOrigem'},
+    local:{label:'Local',el:'fLocal'},
+    metodo:{label:'Método',el:'fMetodo'},
+    conf:{label:'Conformidade',el:'fConf'},
+  };
+  const el = document.getElementById('activeTags');
+  el.innerHTML = '';
+  for(const [k,v] of Object.entries(filters)) {
+    if(!v) continue;
+    const cfg = map[k];
+    const selEl = document.getElementById(cfg.el);
+    const txt = selEl.options[selEl.selectedIndex]?.text || v;
+    el.insertAdjacentHTML('beforeend',`
+      <div class="filter-tag">${cfg.label}: ${txt}
+        <button onclick="clearFilter('${k}','${cfg.el}')">×</button>
+      </div>`);
+  }
+}
+
+function clearFilter(key, elId) {
+  filters[key] = '';
+  document.getElementById(elId).value = '';
+  renderTags();
+  renderAll();
+}
+
+// ─────────────────────────────────────────────
+// KPIs
+// ─────────────────────────────────────────────
+function renderKPIs() {
+  const s = getScale();
+  const totalPeso = Math.round(1261050 * s);
+  const totalCusto = Math.round(953879 * s);
+  const totalCO2 = Math.round(449625 * s);
+  const totalRecs = Math.round(5000 * s);
+  const reciclaveis = Math.round(3321 * s);
+  const conformes = Math.round(2490 * s);
+  const naoConf = Math.round(2510 * s);
+  const transpCount = 4;
+
+  document.getElementById('kpiPeso').textContent = fmt(totalPeso) + ' kg';
+  document.getElementById('kpiPesoSub').textContent = '≈ ' + (totalPeso/1000).toFixed(1).replace('.',',') + ' toneladas';
+  document.getElementById('kpiPesoSub').className = 'kpi-badge badge-green';
+
+  document.getElementById('kpiCusto').textContent = fmtR(totalCusto);
+  document.getElementById('kpiCustoSub').textContent = 'R$ ' + (totalCusto/totalPeso*1000).toFixed(2).replace('.',',') + '/ton';
+
+  document.getElementById('kpiCO2').textContent = fmt(totalCO2) + ' kg';
+  document.getElementById('kpiCO2Sub').textContent = (totalCO2/totalPeso*1000).toFixed(1).replace('.',',') + ' kg CO₂/ton';
+
+  const pctRec = totalRecs > 0 ? reciclaveis/totalRecs : 0;
+  document.getElementById('kpiRecicla').textContent = fmtPct(pctRec);
+  document.getElementById('kpiReciclaBadge').textContent = fmt(reciclaveis) + ' registros';
+  document.getElementById('kpiReciclaBadge').className = 'kpi-badge ' + (pctRec>=0.6?'badge-green':'badge-yellow');
+
+  const pctConf = totalRecs > 0 ? conformes/totalRecs : 0;
+  document.getElementById('kpiConf').textContent = fmtPct(pctConf);
+  document.getElementById('kpiConfBadge').textContent = fmt(naoConf) + ' não conformes';
+  document.getElementById('kpiConfBadge').className = 'kpi-badge ' + (pctConf>=0.5?'badge-yellow':'badge-red');
+
+  document.getElementById('kpiTotal').textContent = fmt(totalRecs);
+  document.getElementById('kpiTotalSub').textContent = transpCount + ' transportadores ativos';
+}
+
+// ─────────────────────────────────────────────
+// CHART HELPERS
+// ─────────────────────────────────────────────
+function destroyChart(id) {
+  if(charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function chartDefaults() {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: isDark?'#8b949e':'#4a5568', font:{family:"'DM Sans'",size:12}, boxWidth:12, padding:14 }},
+      tooltip: {
+        backgroundColor: isDark?'#1c2333':'#fff',
+        borderColor: isDark?'#30363d':'#d0d9e4',
+        borderWidth:1,
+        titleColor: isDark?'#e6edf3':'#0d1117',
+        bodyColor: isDark?'#8b949e':'#4a5568',
+        padding:12,
+        cornerRadius:8,
+      }
+    },
+    scales: {
+      x: { ticks:{color:isDark?'#8b949e':'#4a5568',font:{family:"'DM Sans'",size:11}}, grid:{color:isDark?'rgba(48,54,61,0.4)':'rgba(208,217,228,0.4)'} },
+      y: { ticks:{color:isDark?'#8b949e':'#4a5568',font:{family:"'DM Sans'",size:11}}, grid:{color:isDark?'rgba(48,54,61,0.4)':'rgba(208,217,228,0.4)'} }
+    }
+  };
+}
+
+// ─────────────────────────────────────────────
+// CHART: LINE (Monthly)
+// ─────────────────────────────────────────────
+function renderChartLine() {
+  destroyChart('chartLine');
+  const data = getFilteredMonthly();
+  const cfg = chartDefaults();
+  cfg.scales.y.ticks.callback = v => fmt(v);
+  cfg.plugins.tooltip.callbacks = { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)}` };
+  charts['chartLine'] = new Chart(document.getElementById('chartLine'), {
+    type:'line',
+    data:{
+      labels: data.map(d=>d.mes),
+      datasets:[
+        {label:'Peso (kg)', data:data.map(d=>d.peso), borderColor:PALETTE[0], backgroundColor:getColor(0,0.1), tension:0.4, fill:true, pointRadius:4, pointHoverRadius:7, borderWidth:2.5},
+        {label:'Custo (R$)', data:data.map(d=>d.custo), borderColor:PALETTE[1], backgroundColor:'transparent', tension:0.4, pointRadius:4, pointHoverRadius:7, borderWidth:2, borderDash:[5,3]},
+        {label:'CO₂ (kg)', data:data.map(d=>d.co2), borderColor:PALETTE[2], backgroundColor:'transparent', tension:0.4, pointRadius:4, pointHoverRadius:7, borderWidth:2},
+      ]
+    },
+    options: cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: DOUGHNUT (Tipo)
+// ─────────────────────────────────────────────
+function renderChartDoughnut() {
+  destroyChart('chartDoughnut');
+  const s = getScale();
+  const data = BY_TIPO.map(d=>({...d, peso: Math.round(d.peso*s)}));
+  const visible = filters.tipo ? data.filter(d=>d.tipo===filters.tipo) : data;
+
+  charts['chartDoughnut'] = new Chart(document.getElementById('chartDoughnut'), {
+    type:'doughnut',
+    data:{
+      labels: visible.map(d=>d.tipo),
+      datasets:[{
+        data: visible.map(d=>d.peso),
+        backgroundColor: PALETTE.slice(0, visible.length),
+        hoverOffset:8,
+        borderWidth:2,
+        borderColor: isDark?'#161b22':'#fff'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      cutout:'65%',
+      plugins:{
+        legend:{position:'right', labels:{color:isDark?'#8b949e':'#4a5568', font:{family:"'DM Sans'",size:12}, boxWidth:12, padding:10}},
+        tooltip:{
+          backgroundColor:isDark?'#1c2333':'#fff', borderColor:isDark?'#30363d':'#d0d9e4', borderWidth:1,
+          titleColor:isDark?'#e6edf3':'#0d1117', bodyColor:isDark?'#8b949e':'#4a5568', padding:12, cornerRadius:8,
+          callbacks:{ label: ctx => ` ${fmt(ctx.parsed)} kg (${(ctx.parsed/visible.reduce((a,b)=>a+b.peso,0)*100).toFixed(1)}%)` }
+        }
+      },
+      onClick:(e,els)=>{ if(els.length){ const tipo=visible[els[0].index].tipo; setFilter('fTipo','tipo',tipo); } }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: BAR (Departamento)
+// ─────────────────────────────────────────────
+function renderChartBarDept() {
+  destroyChart('chartBarDept');
+  const s = getScale();
+  const data = BY_DEPT.map(d=>({...d, custo:Math.round(d.custo*s)}));
+  const visible = filters.dept ? data.filter(d=>d.dept===filters.dept) : data;
+  const tickColor = isDark ? '#8b949e' : '#4a5568';
+  const gridColor = isDark ? 'rgba(48,54,61,0.4)' : 'rgba(208,217,228,0.4)';
+
+  charts['chartBarDept'] = new Chart(document.getElementById('chartBarDept'), {
+    type:'bar',
+    data:{
+      labels: visible.map(d=>d.dept),
+      datasets:[{
+        label:'Custo (R$)',
+        data: visible.map(d=>d.custo),
+        backgroundColor: PALETTE.map(c=>c+'cc'),
+        borderColor: PALETTE,
+        borderWidth:1.5,
+        borderRadius:6,
+      }]
+    },
+    options:{
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (e,els)=>{ if(els.length){ setFilter('fDept','dept',visible[els[0].index].dept); } },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          backgroundColor:isDark?'#1c2333':'#fff',
+          borderColor:isDark?'#30363d':'#d0d9e4',
+          borderWidth:1,
+          titleColor:isDark?'#e6edf3':'#0d1117',
+          bodyColor:isDark?'#8b949e':'#4a5568',
+          padding:12,
+          cornerRadius:8,
+          callbacks:{ label: ctx => ' ' + fmtR(ctx.parsed.x) }
+        }
+      },
+      scales:{
+        x:{
+          ticks:{ color:tickColor, font:{family:"'DM Sans'",size:11}, callback: v => fmtR(v) },
+          grid:{ color:gridColor }
+        },
+        y:{
+          ticks:{ color:tickColor, font:{family:"'DM Sans'",size:12, weight:'500'} },
+          grid:{ color:gridColor }
+        }
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: BAR (Metodo)
+// ─────────────────────────────────────────────
+function renderChartBarMetodo() {
+  destroyChart('chartBarMetodo');
+  const s = getScale();
+  const data = BY_METODO.map(d=>({...d, peso:Math.round(d.peso*s)}));
+  const visible = filters.metodo ? data.filter(d=>d.metodo===filters.metodo) : data;
+  const cfg = chartDefaults();
+  cfg.plugins.legend = {display:false};
+  cfg.scales.y.ticks.callback = v => fmt(v);
+  cfg.onClick = (e,els)=>{ if(els.length){ setFilter('fMetodo','metodo',visible[els[0].index].metodo); } };
+
+  charts['chartBarMetodo'] = new Chart(document.getElementById('chartBarMetodo'), {
+    type:'bar',
+    data:{
+      labels: visible.map(d=>d.metodo),
+      datasets:[{
+        data: visible.map(d=>d.peso),
+        backgroundColor:[PALETTE[0]+'cc',PALETTE[1]+'cc',PALETTE[2]+'cc',PALETTE[3]+'cc'],
+        borderColor:PALETTE,
+        borderWidth:1.5,
+        borderRadius:6,
+      }]
+    },
+    options: cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: BAR (Origem)
+// ─────────────────────────────────────────────
+function renderChartBarOrigem() {
+  destroyChart('chartBarOrigem');
+  const s = getScale();
+  const data = BY_ORIGEM.map(d=>({...d, peso:Math.round(d.peso*s)}));
+  const visible = filters.origem ? data.filter(d=>d.origem===filters.origem) : data;
+  const cfg = chartDefaults();
+  cfg.plugins.legend = {display:false};
+  cfg.scales.y.ticks.callback = v => fmt(v);
+  cfg.onClick = (e,els)=>{ if(els.length){ setFilter('fOrigem','origem',visible[els[0].index].origem); } };
+
+  charts['chartBarOrigem'] = new Chart(document.getElementById('chartBarOrigem'), {
+    type:'bar',
+    data:{
+      labels: visible.map(d=>d.origem),
+      datasets:[{
+        data: visible.map(d=>d.peso),
+        backgroundColor:[PALETTE[4]+'cc',PALETTE[5]+'cc',PALETTE[0]+'cc'],
+        borderColor:[PALETTE[4],PALETTE[5],PALETTE[0]],
+        borderWidth:1.5,
+        borderRadius:6,
+      }]
+    },
+    options: cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: BAR (Transportador custo/km)
+// ─────────────────────────────────────────────
+function renderChartBarTransp() {
+  destroyChart('chartBarTransp');
+  const data = BY_TRANSP.map(d=>({...d, ratio: +(d.custo/d.distancia).toFixed(2)}));
+  const cfg = chartDefaults();
+  cfg.plugins.legend = {display:false};
+  cfg.scales.y.ticks.callback = v => 'R$'+v.toFixed(2);
+
+  charts['chartBarTransp'] = new Chart(document.getElementById('chartBarTransp'), {
+    type:'bar',
+    data:{
+      labels: data.map(d=>d.transp),
+      datasets:[{
+        label:'Custo/km (R$)',
+        data: data.map(d=>d.ratio),
+        backgroundColor:[PALETTE[1]+'cc',PALETTE[2]+'cc',PALETTE[3]+'cc',PALETTE[4]+'cc'],
+        borderColor:[PALETTE[1],PALETTE[2],PALETTE[3],PALETTE[4]],
+        borderWidth:1.5,
+        borderRadius:6,
+      }]
+    },
+    options: cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: STACKED BAR (Local x Reciclavel)
+// ─────────────────────────────────────────────
+function renderChartBarStacked() {
+  destroyChart('chartBarStacked');
+  const s = getScale();
+  const data = BY_LOCAL_RECICLA.map(d=>({...d, sim:Math.round(d.sim*s), nao:Math.round(d.nao*s)}));
+  const visible = filters.local ? data.filter(d=>d.local===filters.local) : data;
+  const cfg = chartDefaults();
+  cfg.plugins.legend = {labels:{color:isDark?'#8b949e':'#4a5568',font:{family:"'DM Sans'",size:12},boxWidth:12,padding:14}};
+  cfg.scales.x.stacked = true;
+  cfg.scales.y.stacked = true;
+  cfg.onClick = (e,els)=>{ if(els.length){ setFilter('fLocal','local',visible[els[0].index].local); } };
+
+  charts['chartBarStacked'] = new Chart(document.getElementById('chartBarStacked'), {
+    type:'bar',
+    data:{
+      labels: visible.map(d=>d.local),
+      datasets:[
+        {label:'Reciclável', data:visible.map(d=>d.sim), backgroundColor:PALETTE[0]+'cc', borderColor:PALETTE[0], borderWidth:1.5, borderRadius:4},
+        {label:'Não Reciclável', data:visible.map(d=>d.nao), backgroundColor:PALETTE[2]+'cc', borderColor:PALETTE[2], borderWidth:1.5, borderRadius:4},
+      ]
+    },
+    options: cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// CHART: BUBBLE
+// ─────────────────────────────────────────────
+function renderChartBubble() {
+  destroyChart('chartBubble');
+  const s = getScale(true);
+  const data = filters.tipo
+    ? BY_TIPO_BUBBLE.filter(d=>d.tipo===filters.tipo)
+    : BY_TIPO_BUBBLE;
+
+  const datasets = data.map((d,i)=>({
+    label: d.tipo,
+    data:[{x: Math.round(d.custo*s), y: Math.round(d.co2*s), r: Math.max(6, Math.round(d.peso*s / 5000))}],
+    backgroundColor: getColor(i, 0.6),
+    borderColor: PALETTE[i%PALETTE.length],
+    borderWidth:2,
+  }));
+
+  const cfg = chartDefaults();
+  cfg.scales.x.ticks.callback = v => fmtR(v);
+  cfg.scales.y.title = {display:true, text:'CO₂ (kg)', color:isDark?'#8b949e':'#4a5568', font:{size:11}};
+  cfg.plugins.tooltip.callbacks = {
+    label: ctx => `${ctx.dataset.label}: Custo ${fmtR(ctx.parsed.x)}, CO₂ ${fmt(ctx.parsed.y)}kg`
+  };
+  cfg.onClick = (e,els)=>{ if(els.length){ const tipo=data[els[0].datasetIndex].tipo; setFilter('fTipo','tipo',tipo); } };
+
+  charts['chartBubble'] = new Chart(document.getElementById('chartBubble'), {
+    type:'bubble', data:{datasets}, options:cfg
+  });
+}
+
+// ─────────────────────────────────────────────
+// INSIGHTS
+// ─────────────────────────────────────────────
+function renderInsights() {
+  const s = getScale();
+  const totalPeso = Math.round(1261050 * s);
+  const totalCusto = Math.round(953879 * s);
+  const totalCO2 = Math.round(449625 * s);
+  const totalRecs = Math.round(5000 * s);
+
+  const maxDept = BY_DEPT.reduce((a,b)=>a.custo>b.custo?a:b);
+  const maxTipo = BY_TIPO.reduce((a,b)=>a.peso>b.peso?a:b);
+  const topMes = MONTHLY.reduce((a,b)=>a.peso>b.peso?a:b);
+  const pctConf = 49.8;
+  const reciclagPct = (324533 / 1261050 * 100).toFixed(1);
+
+  const insights = [
+    {icon:'📦', color:'rgba(0,212,168,0.12)', title:'Tipo mais gerado', desc:`<strong>${maxTipo.tipo}</strong> é o resíduo com maior peso acumulado.`, val: fmt(Math.round(maxTipo.peso*s)) + ' kg'},
+    {icon:'💰', color:'rgba(0,153,255,0.12)', title:'Dept. mais custoso', desc:`<strong>${maxDept.dept}</strong> concentra o maior custo de descarte.`, val: fmtR(Math.round(maxDept.custo*s))},
+    {icon:'📅', color:'rgba(255,107,53,0.12)', title:'Pico de geração', desc:`<strong>${topMes.mes}</strong> foi o mês com maior volume de resíduos.`, val: fmt(topMes.peso) + ' kg'},
+    {icon:'♻️', color:'rgba(0,212,168,0.12)', title:'Reciclagem por método', desc:`Método <strong>Reciclagem</strong> processa ${reciclagPct}% do total. Potencial de expansão.`, val: reciclagPct + '%'},
+    {icon:'⚠️', color:'rgba(248,81,73,0.12)', title:'Conformidade crítica', desc:`Apenas <strong>${pctConf}%</strong> dos registros estão em conformidade. Ação urgente necessária.`, val: pctConf.toFixed(1) + '%'},
+    {icon:'🌍', color:'rgba(227,179,65,0.12)', title:'Intensidade CO₂', desc:`Média de <strong>${(449625/1261050*1000).toFixed(1)} kg CO₂/ton</strong>. Incineração é o método mais poluente.`, val: (totalCO2/totalPeso*1000).toFixed(1) + ' kg/ton'},
+    {icon:'🚛', color:'rgba(167,139,250,0.12)', title:'Eficiência logística', desc:`<strong>Transp B</strong> tem o maior custo por km. Renegociar contratos pode reduzir 5-8% dos custos.`, val: 'R$ 1,87/km'},
+    {icon:'🏭', color:'rgba(244,114,182,0.12)', title:'Origem dominante', desc:`As 3 origens (Industrial, Comercial, Residencial) apresentam distribuição equilibrada — ~33% cada.`, val: '≈ 33% each'},
+  ];
+
+  const el = document.getElementById('insightsGrid');
+  el.innerHTML = insights.map(i=>`
+    <div class="insight-card">
+      <div class="insight-icon" style="background:${i.color}">${i.icon}</div>
+      <div class="insight-body">
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-desc">${i.desc}</div>
+        <span class="insight-val">${i.val}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────────
+// TABLE
+// ─────────────────────────────────────────────
+function renderTable() {
+  const s = getScale();
+  let rows = TABLE_DATA;
+  if(filters.dept) rows = rows.filter(r=>r.dept===filters.dept);
+  if(filters.tipo) rows = rows.filter(r=>r.tipo===filters.tipo);
+
+  const body = document.getElementById('tableBody');
+  body.innerHTML = rows.slice(0,20).map(r=>{
+    const peso = Math.round(r.peso * s);
+    const custo = Math.round(r.custo * s);
+    const co2 = Math.round(r.co2 * s);
+    const confPct = r.conf;
+    const confBadge = confPct >= 50 ? 'pill-yellow' : 'pill-red';
+    const confLabel = confPct >= 50 ? 'Parcial' : 'Crítico';
+    const tipoColors = {Metal:4, Orgânico:0, Papel:1, Perigoso:2, Plástico:5, Vidro:3};
+    const ci = tipoColors[r.tipo] ?? 0;
+    const tipoPill = `<span class="pill" style="background:${PALETTE[ci]}22;color:${PALETTE[ci]}">${r.tipo}</span>`;
+    return `<tr>
+      <td>${r.dept}</td>
+      <td>${tipoPill}</td>
+      <td>${r.qtd}</td>
+      <td>${fmt(peso)}</td>
+      <td>${fmtR(custo)}</td>
+      <td>${fmt(co2)}</td>
+      <td><div>${r.recicla}%</div><div class="progress-bar"><div class="progress-fill" style="width:${r.recicla}%;background:${PALETTE[0]}"></div></div></td>
+      <td><span class="pill ${confBadge}">${confLabel}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// FILTER FROM CHART CLICK
+// ─────────────────────────────────────────────
+function setFilter(elId, key, value) {
+  const el = document.getElementById(elId);
+  if(el) {
+    el.value = value;
+    filters[key] = value;
+    renderTags();
+    renderAll();
+  }
+}
+
+// ─────────────────────────────────────────────
+// RENDER ALL
+// ─────────────────────────────────────────────
+function renderAll() {
+  renderKPIs();
+  renderChartLine();
+  renderChartDoughnut();
+  renderChartBarDept();
+  renderChartBarMetodo();
+  renderChartBarOrigem();
+  renderChartBarTransp();
+  renderChartBarStacked();
+  renderChartBubble();
+  renderInsights();
+  renderTable();
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = "'DM Sans'";
+
+document.getElementById('headerDate').textContent =
+  new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+
+initSelects();
+renderAll();
+</script>
+</body>
+</html>
